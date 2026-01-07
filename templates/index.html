@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能销售数据分析平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --sidebar-bg: linear-gradient(180deg, #2d3748 0%, #4a5568 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 15% 50%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(255, 119, 198, 0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        /* 导航栏样式 */
+        .navbar-custom {
+            background: var(--primary-gradient);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #fff, #e2e8f0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* 主容器 */
+        .main-container {
+            padding: 2rem 0;
+        }
+        
+        /* 数据卡片 */
+        .data-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.1),
+                0 0 0 1px rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .data-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+        
+        .data-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.15),
+                0 0 0 1px rgba(255,255,255,0.5);
+        }
+        
+        .data-card h3 {
+            color: #2d3748;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+        
+        /* 分析按钮 */
+        .btn-analysis {
+            background: var(--card-bg);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            color: #4a5568;
+            padding: 1.25rem 1.5rem;
+            margin: 0.5rem;
+            border-radius: 16px;
+            transition: all 0.4s ease;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: left;
+            height: 100%;
+        }
+        
+        .btn-analysis::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-gradient);
+            transition: left 0.4s ease;
+            z-index: -1;
+        }
+        
+        .btn-analysis:hover::before {
+            left: 0;
+        }
+        
+        .btn-analysis:hover {
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+            border-color: transparent;
+        }
+        
+        .btn-analysis i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+            background: var(--primary-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: all 0.4s ease;
+        }
+        
+        .btn-analysis:hover i {
+            -webkit-text-fill-color: white;
+        }
+        
+        /* 选中状态的分析按钮 */
+        .btn-analysis.active {
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+            border-color: transparent;
+        }
+        
+        .btn-analysis.active::before {
+            left: 0;
+        }
+        
+        .btn-analysis.active i {
+            -webkit-text-fill-color: white;
+        }
+        
+        /* 图表容器 */
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.1),
+                0 0 0 1px rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.15),
+                0 0 0 1px rgba(255,255,255,0.5);
+        }
+        
+        /* 分析文本 */
+        .analysis-text {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-left: 6px solid;
+            border-image: var(--primary-gradient) 1;
+            padding: 2rem;
+            margin: 1.5rem 0;
+            border-radius: 0 16px 16px 0;
+            white-space: pre-line;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .spinner-custom {
+            width: 3rem;
+            height: 3rem;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        /* 日期选择器 */
+        .date-picker-container {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.1),
+                0 0 0 1px rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .form-control {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        /* 标题样式 */
+        .hero-section {
+            text-align: center;
+            padding: 3rem 0;
+            background: var(--primary-gradient);
+            margin-bottom: 3rem;
+            border-radius: 0 0 30px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="rgba(255,255,255,0.1)"><polygon points="0,0 1000,50 1000,100 0,100"/></svg>') bottom center no-repeat;
+            background-size: cover;
+        }
+        
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #fff, #e2e8f0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 2rem;
+        }
+        
+        /* 动画效果 */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .animate-slide-in {
+            animation: slideIn 0.6s ease-out;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .data-card {
+                padding: 1.5rem;
+            }
+            
+            .btn-analysis {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-cpu-fill me-2"></i>基于绿农合数据的智能销售分析平台
+            </a>
+            <div class="navbar-nav ms-auto">
+                <button class="btn btn-outline-light btn-sm" onclick="logout()">
+                    <i class="bi bi-box-arrow-right me-1"></i>安全退出
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="main-container">
+        <div class="container">
+            <!-- 英雄区域 -->
+            <div class="hero-section">
+                <div class="container">
+                    <h1 class="hero-title">销售数据分析平台</h1>
+                    <p class="hero-subtitle"> 实时洞察 · 数据决策</p>
+                    <div class="row justify-content-center">
+                        <div class="col-auto">
+                            <span class="badge bg-light text-dark me-2 mb-2">
+                                <i class="bi bi-lightning-fill me-1"></i>实时分析
+                            </span>
+                            <span class="badge bg-light text-dark me-2 mb-2">
+                                <i class="bi bi-graph-up-arrow me-1"></i>结构清晰
+                            </span>
+                            <span class="badge bg-light text-dark me-2 mb-2">
+                                <i class="bi bi-shield-check me-1"></i>数据安全
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 控制面板 -->
+            <div class="row">
+                <!-- 时间选择 -->
+                <div class="col-lg-4">
+                    <div class="data-card animate-slide-in">
+                        <h3><i class="bi bi-calendar-range me-2"></i>时间范围选择</h3>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">开始时间</label>
+                            <input type="month" class="form-control" id="startMonth" value="2024-10">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">结束时间</label>
+                            <input type="month" class="form-control" id="endMonth" value="2025-09">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">分析时间范围</label>
+                            <div class="form-control bg-light" id="displayRange">2024年10月01日-2025年09月30日</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 分析类型 -->
+                <div class="col-lg-8">
+                    <div class="data-card animate-slide-in">
+                        <h3><i class="bi bi-bar-chart me-2"></i>分析维度</h3>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <button class="btn btn-analysis w-100" onclick="analyzeData('overall_trend')">
+                                    <i class="bi bi-trending-up"></i>
+                                    整体销售趋势分析
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-analysis w-100" onclick="analyzeData('monthly_champion_dealer')">
+                                    <i class="bi bi-trophy"></i>
+                                    月度销冠经销商
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-analysis w-100" onclick="analyzeData('dealer_sales_details')">
+                                    <i class="bi bi-list-ol"></i>
+                                    经销商销售明细
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-analysis w-100" onclick="analyzeData('top_dealers_trend')">
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                    前五经销商趋势
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-analysis w-100" onclick="analyzeData('dealer_product_composition')">
+                                    <i class="bi bi-pie-chart"></i>
+                                    经销商产品组成
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-analysis w-100" onclick="analyzeData('product_sales_details')">
+                                    <i class="bi bi-box-seam"></i>
+                                    产品销售明细
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-analysis w-100" onclick="analyzeData('monthly_champion_product')">
+                                    <i class="bi bi-award"></i>
+                                    月度销冠产品
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-analysis w-100" onclick="analyzeData('top_products_trend')">
+                                    <i class="bi bi-graph-up"></i>
+                                    前五产品趋势
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 加载指示器 -->
+            <div class="loading" id="loading">
+                <div class="spinner-custom mx-auto mb-3"></div>
+                <p class="text-muted fw-semibold">正在分析数据，请稍候...</p>
+            </div>
+
+            <!-- 结果显示区域 -->
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 当前选中的分析类型
+        let currentAnalysisType = null;
+        
+        // 退出登录函数
+        function logout() {
+            if (confirm('确定要安全退出系统吗？')) {
+                window.location.href = '/logout';
+            }
+        }
+
+        // 检查登录状态
+        function checkLoginStatus() {
+            fetch('/api/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    start_date: '2024-01-01',
+                    end_date: '2024-01-01',
+                    analysis_type: 'overall_trend'
+                })
+            }).then(response => {
+                if (response.status === 401) {
+                    window.location.href = '/login';
+                }
+            }).catch(error => {
+                console.error('检查登录状态失败:', error);
+            });
+        }
+
+        // 更新时间范围显示
+        function updateDisplayRange() {
+            const startMonth = document.getElementById('startMonth').value;
+            const endMonth = document.getElementById('endMonth').value;
+            
+            if (startMonth && endMonth) {
+                const startDate = startMonth + '-01';
+                const endDate = new Date(endMonth + '-01');
+                endDate.setMonth(endDate.getMonth() + 1);
+                endDate.setDate(0);
+                
+                const endDay = endDate.getDate();
+                const displayRange = `${startMonth.replace('-', '年')}月01日-${endMonth.replace('-', '年')}月${endDay}日`;
+                document.getElementById('displayRange').textContent = displayRange;
+            }
+        }
+
+        // 初始化时间选择器
+        document.getElementById('startMonth').addEventListener('change', updateDisplayRange);
+        document.getElementById('endMonth').addEventListener('change', updateDisplayRange);
+        updateDisplayRange();
+
+        // 设置按钮选中状态
+        function setActiveButton(analysisType) {
+            // 移除所有按钮的active类
+            document.querySelectorAll('.btn-analysis').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 根据分析类型找到对应的按钮并添加active类
+            const buttons = document.querySelectorAll('.btn-analysis');
+            for (let i = 0; i < buttons.length; i++) {
+                if (buttons[i].getAttribute('onclick').includes(analysisType)) {
+                    buttons[i].classList.add('active');
+                    break;
+                }
+            }
+        }
+
+        // 数据分析函数
+        async function analyzeData(analysisType) {
+            // 设置当前选中的分析类型
+            currentAnalysisType = analysisType;
+            
+            // 更新按钮的选中状态
+            setActiveButton(analysisType);
+            
+            const startMonth = document.getElementById('startMonth').value;
+            const endMonth = document.getElementById('endMonth').value;
+            
+            if (!startMonth || !endMonth) {
+                alert('请选择完整的时间范围');
+                return;
+            }
+            
+            const startDate = startMonth + '-01';
+            const endDate = new Date(endMonth + '-01');
+            endDate.setMonth(endDate.getMonth() + 1);
+            endDate.setDate(0);
+            const endDateStr = endDate.toISOString().split('T')[0];
+            
+            // 显示加载指示器
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').innerHTML = '';
+            
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        start_date: startDate,
+                        end_date: endDateStr,
+                        analysis_type: analysisType
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayResults(data, analysisType);
+                } else {
+                    throw new Error(data.error || '分析失败');
+                }
+            } catch (error) {
+                document.getElementById('results').innerHTML = `
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i> ${error.message}
+                    </div>
+                `;
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // 显示分析结果
+        function displayResults(data, analysisType) {
+            let resultsHtml = '';
+            
+            if (data.type === 'single_chart') {
+                resultsHtml = `
+                    <div class="row animate-slide-in">
+                        <div class="col-12">
+                            <div class="chart-container">
+                                <h4><i class="bi bi-bar-chart-line me-2"></i>分析图表</h4>
+                                <img src="data:image/png;base64,${data.chart}" class="img-fluid rounded-3" alt="分析图表">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="analysis-text">
+                                <h5><i class="bi bi-chat-left-text me-2"></i>分析结论</h5>
+                                ${data.analysis}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                if (data.table_data && data.table_data.length > 0) {
+                    resultsHtml += `
+                        <div class="row mt-4 animate-slide-in">
+                            <div class="col-12">
+                                <div class="chart-container">
+                                    <h4><i class="bi bi-table me-2"></i>明细数据</h4>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    ${Object.keys(data.table_data[0]).map(key => 
+                                                        `<th>${key}</th>`
+                                                    ).join('')}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${data.table_data.map(row => 
+                                                    `<tr>${Object.values(row).map(val => 
+                                                        `<td>${val}</td>`
+                                                    ).join('')}</tr>`
+                                                ).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else if (data.type === 'multiple_charts') {
+                resultsHtml = `
+                    <div class="row animate-slide-in">
+                        <div class="col-12">
+                            <div class="analysis-text">
+                                <h5><i class="bi bi-chat-left-text me-2"></i>总体分析结论</h5>
+                                ${data.analysis}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                data.charts.forEach(chartData => {
+                    resultsHtml += `
+                        <div class="row mt-4 animate-slide-in">
+                            <div class="col-12">
+                                <div class="chart-container">
+                                    <h4><i class="bi bi-bar-chart-line me-2"></i>${chartData.name}</h4>
+                                    <img src="data:image/png;base64,${chartData.chart}" class="img-fluid rounded-3" alt="${chartData.name}图表">
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="analysis-text">
+                                    <h6><i class="bi bi-chat-left me-2"></i>${chartData.name}深度分析</h6>
+                                    ${chartData.analysis}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            document.getElementById('results').innerHTML = resultsHtml;
+            
+            // 添加结果区域的动画
+            const resultElements = document.querySelectorAll('.animate-slide-in');
+            resultElements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.1}s`;
+            });
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 添加按钮悬停效果
+            const buttons = document.querySelectorAll('.btn-analysis');
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                button.addEventListener('mouseleave', function() {
+                    // 如果不是当前选中的按钮，则恢复原位
+                    if (!this.classList.contains('active')) {
+                        this.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
